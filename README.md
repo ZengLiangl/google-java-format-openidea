@@ -26,8 +26,18 @@ IntelliJ [google-java-format](https://github.com/google/google-java-format) 插�
 1. 打开 OpenIDEA → **Settings → Plugins → Install Plugin from Disk…**
 2. 选择本分支对应的 `.oiplugin` 包安装并重启窗口
 3. 在插件详情的 **Permissions** 中确认 `process:java` 指向可用的 Java 可执行文件（`master` 分支使用 JDK 8+ 即可）
-4. 在 **Settings → Editor → Code Style → Plugin Formatters → java** 中选择 `google-java-format`
-5. 在需要使用本插件的项目中，打开 **Settings → Plugins → google-java-format**（确保右上角为 `This project`），勾选 **Enable google-java-format**
+
+### 必做步骤：设置格式化程序路由
+
+> **注意**：仅安装插件还不够。OpenIDEA 默认只使用内置的 Java 语言服务器（jdtls）格式化；只有在 **Plugin Formatters** 中显式选择本插件后，格式化请求才会转给 google-java-format。
+
+4. 打开 **Settings → Editor → Code Style → Plugin Formatters**，将 **java** 从 `Automatic (language server first)` 改为 `google-java-format`。此设置只需配置一次，**未选择时本插件不会被调用**。
+
+### 项目级开关
+
+5. 在需要使用本插件的项目中，打开 **Settings → Plugins → google-java-format**（确保右上角为 `This project`），勾选 **Enable google-java-format**。
+   - 未勾选的项目会自动回退到 OpenIDEA 默认的 Java 语言服务器格式化，互不影响。
+   - 本插件的设置只保存在项目的 `.openidea/settings.toml` 中，不需要任何全局配置。
 
 ## 权限说明
 
