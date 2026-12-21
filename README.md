@@ -11,7 +11,7 @@ IntelliJ [google-java-format](https://github.com/google/google-java-format) 插�
 | `master` | JDK 8+ | `1.7`（all-deps shaded jar） | `google-java-format-2.1.0.oiplugin` |
 | `2.0.0` | JDK 21+ | `2.0.0`（含 `--max-line-length` 与 cleanup） | `google-java-format-2.0.0.oiplugin` |
 
-> 当前分支为 **`master`**（JDK 8+）。如果需要最新上游 2.0.0 排版引擎、Java 21 语法支持或自定义最大行宽，请切换到 `2.0.0` 分支。
+> 当前分支为 **`2.0.0`**（JDK 21+）。如果本机仅安装 JDK 8 或不需要 2.0.0 新特性，请切换到 `master` 分支。
 
 ## 功能
 
@@ -25,7 +25,7 @@ IntelliJ [google-java-format](https://github.com/google/google-java-format) 插�
 
 1. 打开 OpenIDEA → **Settings → Plugins → Install Plugin from Disk…**
 2. 选择本分支对应的 `.oiplugin` 包安装并重启窗口
-3. 在插件详情的 **Permissions** 中确认 `process:java` 指向可用的 Java 可执行文件（`master` 分支使用 JDK 8+ 即可）
+3. 在插件详情的 **Permissions** 中确认 `process:java` 指向可用的 Java 可执行文件（`2.0.0` 分支需要 **JDK 21+**）
 4. 在 **Settings → Editor → Code Style → Plugin Formatters → java** 中选择 `google-java-format`
 5. 在需要使用本插件的项目中，打开 **Settings → Plugins → google-java-format**（确保右上角为 `This project`），勾选 **Enable google-java-format**
 
@@ -43,5 +43,5 @@ cargo test
 cargo build --release --target wasm32-wasip2
 cp target/wasm32-wasip2/release/google_java_format_openidea.wasm dist/plugin.wasm
 openidea-plugin check .
-openidea-plugin pack . --out google-java-format-2.1.0.oiplugin
+openidea-plugin pack . --out google-java-format-2.0.0.oiplugin
 ```

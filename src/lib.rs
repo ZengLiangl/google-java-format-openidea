@@ -1,11 +1,11 @@
 //! google-java-format for OpenIDEA — port of the IntelliJ plugin's core feature:
-//! format Java source using the upstream google-java-format 1.7 all-deps jar.
+//! format Java source using the upstream google-java-format 2.0.0 all-deps jar.
 //!
-//! Version 1.7 is the last release that runs on JDK 8, so the only grant the
-//! user needs is `process:java` pointing at any `java` on PATH (no Java 21
-//! required). The shaded jar is embedded in this component and extracted into
-//! the plugin's private directory on first format. A format request pipes the
-//! document through `java -jar <plugin_dir>/google-java-format-1.7-all-deps.jar -`
+//! Version 2.0.0 requires JDK 21+, so the user configures `process:java` to point
+//! at a Java 21+ executable. The shaded jar is embedded in this component and
+//! extracted into the plugin's private directory on first format. A format
+//! request pipes the document through
+//! `java -jar <plugin_dir>/google-java-format-2.0.0-all-deps.jar -`
 //! and turns the formatted stdout into minimal line-diff TextEdits.
 
 use openidea_plugin::language_features::{Document, FormatOptions, LanguageFeatures};
@@ -23,16 +23,15 @@ impl Plugin for GoogleJavaFormat {
     }
 }
 
-/// The shaded all-deps jar, extracted to `<plugin_dir>/` on first use. It bundles
-/// Guava and a shaded javac, so a plain JDK 8+ `java` is enough to run it.
+/// The shaded all-deps jar, extracted to `<plugin_dir>/` on first use.
+/// Requires JDK 21+ (the manifest carries the required `Add-Exports` entries).
 static JARS: &[(&str, &[u8])] = &[(
-    "google-java-format-1.7-all-deps.jar",
-    include_bytes!("../lib/google-java-format-1.7-all-deps.jar"),
+    "google-java-format-2.0.0-all-deps.jar",
+    include_bytes!("../lib/google-java-format-2.0.0-all-deps.jar"),
 )];
 
-/// Short-lived CLI JVM tuning: cap heap reservation to reduce startup latency.
-/// (No TieredStopAtLevel here: the shaded javac benefits from C1+C2 tiering.)
-const JVM_FLAGS: &[&str] = &["-Xms32m", "-Xmx512m"];
+/// Short-lived CLI JVM tuning: cap heap reservation and stop at C1 tier to reduce startup latency.
+const JVM_FLAGS: &[&str] = &["-Xms32m", "-Xmx512m", "-XX:TieredStopAtLevel=1"];
 
 impl LanguageFeatures for GoogleJavaFormat {
     fn format(&mut self, doc: &Document, range: Option<Range>, _opts: FormatOptions) -> Result<Vec<TextEdit>, Error> {
@@ -42,6 +41,7 @@ impl LanguageFeatures for GoogleJavaFormat {
             return Err(Error::NotFound("google-java-format is disabled for this project".into()));
         }
         let style = host::setting_string("style").unwrap_or_else(|| "google".into());
+        let max_line_length = host::setting_number("maxLineLength").map(|v| v as i64).unwrap_or(100);
         let jar = match &self.classpath {
             Some(cp) => cp.clone(),
             None => {
@@ -51,7 +51,7 @@ impl LanguageFeatures for GoogleJavaFormat {
                 cp
             }
         };
-        let formatted = format_java(&jar, &doc.text, &style)?;
+        let formatted = format_java(&jar, &doc.text, &style, max_line_length)?;
         if formatted == doc.text {
             return Ok(Vec::new());
         }
@@ -121,14 +121,17 @@ fn ensure_jars(plugin_dir: &str) -> Result<String, Error> {
     Ok(format!("{base}/{}", JARS[0].0))
 }
 
-fn format_java(classpath: &str, source: &str, style: &str) -> Result<String, Error> {
+fn format_java(jar: &str, source: &str, style: &str, max_line_length: i64) -> Result<String, Error> {
     let mut args: Vec<String> = Vec::new();
     args.extend(JVM_FLAGS.iter().map(|s| (*s).to_owned()));
     args.push("-jar".into());
-    args.push(classpath.to_owned());
-    // 1.7 CLI: AOSP = 4-space indentation via the --aosp flag; Google style is the default.
-    if style == "aosp" {
-        args.push("--aosp".into());
+    args.push(jar.to_owned());
+    // 2.0.0 CLI: --style google|aosp and --max-line-length N.
+    args.push("--style".into());
+    args.push(if style == "aosp" { "aosp" } else { "google" }.into());
+    if max_line_length > 0 {
+        args.push("--max-line-length".into());
+        args.push(max_line_length.to_string());
     }
     args.push("-".into()); // read from stdin, write to stdout
 

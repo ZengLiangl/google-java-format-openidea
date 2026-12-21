@@ -17,6 +17,14 @@
         { "value": "aosp", "label": "Android Open Source Project (AOSP) style" }
       ],
       "default": "google"
+    },
+    "maxLineLength": {
+      "type": "integer",
+      "title": "Max line length",
+      "description": "Maximum column width before wrapping (default 100).",
+      "default": 100,
+      "minimum": 40,
+      "maximum": 400
     }
   }
 }
