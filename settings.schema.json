@@ -1,0 +1,22 @@
+{
+  "title": "google-java-format Settings",
+  "properties": {
+    "enabled": {
+      "type": "boolean",
+      "title": "Enable google-java-format",
+      "description": "Use google-java-format for Java files in this project. When disabled, OpenIDEA falls back to the default Java formatter.",
+      "default": false
+    },
+    "style": {
+      "type": "string",
+      "title": "Code style",
+      "description": "Google Java style uses 2-space indentation; AOSP uses 4-space indentation.",
+      "enum": ["google", "aosp"],
+      "enumOptions": [
+        { "value": "google", "label": "Default Google Java style" },
+        { "value": "aosp", "label": "Android Open Source Project (AOSP) style" }
+      ],
+      "default": "google"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+id = "com.google.googlejavaformat.openidea"
+name = "google-java-format"
+version = "2.1.0"
+description = "Format Java source with google-java-format 1.7 (runs on any JDK 8+ java). Bundles the upstream shaded jar."
+authors = ["OpenIDEA port"]
+license = "Apache-2.0"
+change-notes = "2.1.0 — Switch to google-java-format 1.7 so a plain JDK 8+ java works; drop the Java 21 requirement and the --add-exports flags."
+categories = ["tools", "linters"]
+engines.openidea = "^1.21"
+wasm = "dist/plugin.wasm"
+
+[contributes.settings]
+title = "google-java-format Settings"
+schema = "settings.schema.json"
+
+[capabilities]
+# The user confirms a Java 8+ executable in Settings > Plugins > Permissions.
+required = ["project.read", "process:java"]
+
+[[contributes.providers]]
+kinds = ["formatting"]
+languages = ["java"]
