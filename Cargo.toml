@@ -10,7 +10,7 @@ publish = false
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-openidea-plugin = { path = "../openidea/sdk/rust/openidea-plugin" }
+openidea-plugin = { path = "../openidea-v0.1.62/sdk/rust/openidea-plugin" }
 similar = { version = "2", default-features = false, features = ["text"] }
 
 [profile.release]

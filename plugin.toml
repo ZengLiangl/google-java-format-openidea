@@ -1,4 +1,4 @@
-id = "com.google.googlejavaformat.openidea"
+id = "l0ng.google-java-format"
 name = "google-java-format"
 version = "2.1.0"
 description = "Format Java source with google-java-format 1.7 (runs on any JDK 8+ java). Bundles the upstream shaded jar."

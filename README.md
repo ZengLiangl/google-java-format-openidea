@@ -8,7 +8,7 @@ IntelliJ [google-java-format](https://github.com/google/google-java-format) 插�
 
 | 分支 | 适用 JDK | 内置 google-java-format 版本 | 插件包 |
 | --- | --- | --- | --- |
-| `master` | JDK 8+ | `1.7`（all-deps shaded jar） | `google-java-format-2.1.0.oiplugin` |
+| `master` | JDK 8+ | `1.7`（all-deps shaded jar） | `l0ng.google-java-format-2.1.0.oiplugin` |
 | `2.0.0` | JDK 21+ | `2.0.0`（含 `--max-line-length` 与 cleanup） | `google-java-format-2.0.0.oiplugin` |
 
 > 当前分支为 **`master`**（JDK 8+）。如果需要最新上游 2.0.0 排版引擎、Java 21 语法支持或自定义最大行宽，请切换到 `2.0.0` 分支。
@@ -23,7 +23,7 @@ IntelliJ [google-java-format](https://github.com/google/google-java-format) 插�
 
 ## 安装与使用
 
-1. 打开 OpenIDEA → **Settings → Plugins → Install Plugin from Disk…**
+1. 打开 OpenIDEA → **Settings → Plugins → Install Plugin from Package File…**（或 Available 里搜索）
 2. 选择本分支对应的 `.oiplugin` 包安装并重启窗口
 3. 在插件详情的 **Permissions** 中确认 `process:java` 指向可用的 Java 可执行文件（`master` 分支使用 JDK 8+ 即可）
 
@@ -50,8 +50,39 @@ IntelliJ [google-java-format](https://github.com/google/google-java-format) 插�
 
 ```bash
 cargo test
-cargo build --release --target wasm32-wasip2
-cp target/wasm32-wasip2/release/google_java_format_openidea.wasm dist/plugin.wasm
-openidea-plugin check .
-openidea-plugin pack . --out google-java-format-2.1.0.oiplugin
+openidea-plugin build
+openidea-plugin pack . --key l0ng.key --publisher l0ng --out l0ng.google-java-format-2.1.0.oiplugin
+openidea-plugin check l0ng.google-java-format-2.1.0.oiplugin
 ```
+
+## 发布（插件市场）
+
+插件通过 [l0ng-ai/openidea-plugins](https://github.com/l0ng-ai/openidea-plugins) 注册表上架（PR 审核制）。发布新版流程：
+
+1. `openidea-plugin pack . --key l0ng.key --publisher l0ng`（密钥不入库，见 `.gitignore`）
+2. 把 `.oiplugin` 附到本仓库 GitHub Release，记录 `shasum -a 256` 结果
+3. 向 openidea-plugins 仓库提 PR：
+   - `publishers/l0ng.toml`（首次）：
+
+     ```toml
+     name = "l0ng"
+     owners = ["ZengLiangl"]
+     keys = ["mTrZA+M0Yc46XLk/yEbX3g49hDnfwrdHqIy5iivT0pE="]
+     revoked-keys = []
+     ```
+
+   - `plugins/l0ng.google-java-format.toml`：
+
+     ```toml
+     repository = "https://github.com/ZengLiangl/google-java-format-openidea"
+
+     [[versions]]
+     version = "2.1.0"
+     package = "https://github.com/ZengLiangl/google-java-format-openidea/releases/download/v2.1.0/l0ng.google-java-format-2.1.0.oiplugin"
+     sha256 = "0a324c1e55fd64a19186f898fdccd6214a43a001e745fbdfc7d4249e5115302a"
+     ```
+
+### 权限说明（高风险能力用途）
+
+- `process:java`（High risk）：通过本地 `java` 运行打包的 google-java-format jar 执行格式化——这是把 JVM 格式化器跑在 WASM 沙箱外唯一可行的方式；可执行文件由用户在 Permissions 中确认并记录哈希。
+- `project.read`（Low risk）：读取当前打开的 Java 源码文本用于格式化。
