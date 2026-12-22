@@ -1,5 +1,6 @@
 /target/
 .DS_Store
 FIX_PLAN.md
-l0ng.key
+aliang.key
 *.key
+*.oiplugin

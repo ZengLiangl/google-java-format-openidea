@@ -8,7 +8,7 @@ IntelliJ [google-java-format](https://github.com/google/google-java-format) 插�
 
 | 分支 | 适用 JDK | 内置 google-java-format 版本 | 插件包 |
 | --- | --- | --- | --- |
-| `master` | JDK 8+ | `1.7`（all-deps shaded jar） | `l0ng.google-java-format-2.1.0.oiplugin` |
+| `master` | JDK 8+ | `1.7`（all-deps shaded jar） | `aliang.google-java-format-2.1.0.oiplugin` |
 | `2.0.0` | JDK 21+ | `2.0.0`（含 `--max-line-length` 与 cleanup） | `google-java-format-2.0.0.oiplugin` |
 
 > 当前分支为 **`master`**（JDK 8+）。如果需要最新上游 2.0.0 排版引擎、Java 21 语法支持或自定义最大行宽，请切换到 `2.0.0` 分支。
@@ -51,35 +51,35 @@ IntelliJ [google-java-format](https://github.com/google/google-java-format) 插�
 ```bash
 cargo test
 openidea-plugin build
-openidea-plugin pack . --key l0ng.key --publisher l0ng --out l0ng.google-java-format-2.1.0.oiplugin
-openidea-plugin check l0ng.google-java-format-2.1.0.oiplugin
+openidea-plugin pack . --key aliang.key --publisher aliang --out aliang.google-java-format-2.1.0.oiplugin
+openidea-plugin check aliang.google-java-format-2.1.0.oiplugin
 ```
 
 ## 发布（插件市场）
 
 插件通过 [l0ng-ai/openidea-plugins](https://github.com/l0ng-ai/openidea-plugins) 注册表上架（PR 审核制）。发布新版流程：
 
-1. `openidea-plugin pack . --key l0ng.key --publisher l0ng`（密钥不入库，见 `.gitignore`）
+1. `openidea-plugin pack . --key aliang.key --publisher aliang`（密钥不入库，见 `.gitignore`）
 2. 把 `.oiplugin` 附到本仓库 GitHub Release，记录 `shasum -a 256` 结果
 3. 向 openidea-plugins 仓库提 PR：
-   - `publishers/l0ng.toml`（首次）：
+   - `publishers/aliang.toml`（首次）：
 
      ```toml
-     name = "l0ng"
+     name = "aliang"
      owners = ["ZengLiangl"]
      keys = ["mTrZA+M0Yc46XLk/yEbX3g49hDnfwrdHqIy5iivT0pE="]
      revoked-keys = []
      ```
 
-   - `plugins/l0ng.google-java-format.toml`：
+   - `plugins/aliang.google-java-format.toml`：
 
      ```toml
      repository = "https://github.com/ZengLiangl/google-java-format-openidea"
 
      [[versions]]
      version = "2.1.0"
-     package = "https://github.com/ZengLiangl/google-java-format-openidea/releases/download/v2.1.0/l0ng.google-java-format-2.1.0.oiplugin"
-     sha256 = "0a324c1e55fd64a19186f898fdccd6214a43a001e745fbdfc7d4249e5115302a"
+     package = "https://github.com/ZengLiangl/google-java-format-openidea/releases/download/v2.1.0/aliang.google-java-format-2.1.0.oiplugin"
+     sha256 = "f60d76eb775aa8304cbbcad15f2c87561e094fab8a4f8a3e3a5e26905605be7b"
      ```
 
 ### 权限说明（高风险能力用途）
